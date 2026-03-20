@@ -1,0 +1,693 @@
+2026-03-18 17:24:47,022 INFO: 
+                ____                _       _____  ____
+               / __ ) ____ _ _____ (_)_____/ ___/ / __ \
+              / __  |/ __ `// ___// // ___/\__ \ / /_/ /
+             / /_/ // /_/ /(__  )/ // /__ ___/ // _, _/
+            /_____/ \__,_//____//_/ \___//____//_/ |_|
+     ______                   __   __                 __      __
+    / ____/____   ____   ____/ /  / /   __  __ _____ / /__   / /
+   / / __ / __ \ / __ \ / __  /  / /   / / / // ___// //_/  / /
+  / /_/ // /_/ // /_/ // /_/ /  / /___/ /_/ // /__ / /<    /_/
+  \____/ \____/ \____/ \____/  /_____/\____/ \___//_/|_|  (_)
+    
+Version Information: 
+	BasicSR: 1.2.0+48001f3
+	PyTorch: 2.10.0+cu128
+	TorchVision: 0.25.0+cu128
+2026-03-18 17:24:47,022 INFO: 
+  name: GoPro-MAENet-test
+  model_type: TestImageEventRestorationModel
+  scale: 1
+  num_gpu: 1
+  manual_seed: 10
+  datasets:[
+    test:[
+      name: gopro-bestmodel-test
+      type: H5ImageDataset
+      dataroot: /home/zy/data/zy/zhaoyue/Datasets/MAENet_GoPro_test/
+      norm_voxel: True
+      return_voxel: True
+      return_gt_frame: True
+      return_mask: False
+      use_mask: False
+      crop_size: None
+      use_flip: False
+      use_rot: False
+      io_backend:[
+        type: h5
+      ]
+      phase: test
+      scale: 1
+    ]
+  ]
+  dataset_name: GoPro
+  network_g:[
+    type: Baseline_Biattention_CrossRecurrent_FC
+    in_chn: 3
+    ev_chn: 6
+    width: 64
+    middle_blk_num: 3
+    enc_blk_nums: [2, 2, 2]
+    dec_blk_nums: [2, 2, 2]
+    num_heads: [2, 4, 4]
+  ]
+  path:[
+    pretrain_network_g: /home/zy/data/zy/zhaoyue/DA_event_deblur-main/MAENet_GoPro.pth
+    strict_load_g: True
+    resume_state: None
+    root: //home/zy/data/zy/zhaoyue/DA_event_deblur-main
+    results_root: //home/zy/data/zy/zhaoyue/DA_event_deblur-main/results/GoPro-MAENet-test
+    log: //home/zy/data/zy/zhaoyue/DA_event_deblur-main/results/GoPro-MAENet-test
+    visualization: //home/zy/data/zy/zhaoyue/DA_event_deblur-main/results/GoPro-MAENet-test/visualization
+  ]
+  val:[
+    save_img: True
+    save_img_path: /output
+    grids: None
+    crop_size: None
+    rgb2bgr: False
+    max_minibatch: 8
+    metrics:[
+      PSNR:[
+        type: calculate_psnr
+        crop_border: 0
+      ]
+      SSIM:[
+        type: calculate_ssim
+        crop_border: 0
+      ]
+    ]
+  ]
+  dist_params:[
+    backend: nccl
+    port: 29500
+  ]
+  is_train: False
+  dist: False
+  rank: 0
+  world_size: 1
+
+2026-03-18 17:24:47,024 INFO: Dataset ConcatDataset - gopro-bestmodel-test is created.
+2026-03-18 17:24:47,024 INFO: Number of test images in gopro-bestmodel-test: 1089
+2026-03-18 17:24:47,212 INFO: Network: Baseline_Biattention_CrossRecurrent_FC, with parameters: 13,967,543
+2026-03-18 17:24:47,212 INFO: Baseline_Biattention_CrossRecurrent_FC(
+  (intro): Conv2d(3, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (makelist): MakeRecurrentList()
+  (ev_intro): Conv2d(2, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (ending): Conv2d(64, 3, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (cross): Conv2d(5, 3, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+  (encoders): ModuleList(
+    (0): BaselineBlock_seq(
+      (fusion): BaselineBlock(
+        (conv1): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64)
+        (conv3): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(64, 32, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+        (image_event_transformer): EventImage_BiAttentionTransformerBlockwithFC(
+          (norm1_image): LayerNorm(
+            (body): WithBias_LayerNorm()
+          )
+          (norm1_event): LayerNorm(
+            (body): WithBias_LayerNorm()
+          )
+          (attn): Mutual_AttentionwithFC(
+            (q): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (k): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (v): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (project_out): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (scale): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (shift): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          )
+          (norm2): LayerNorm((128,), eps=1e-05, elementwise_affine=True)
+          (ffn): Mlp(
+            (fc1): Linear(in_features=128, out_features=256, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=256, out_features=128, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+          (conv): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+        )
+      )
+      (seq_block): Sequential(
+        (0): BaselineBlock(
+          (conv1): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64)
+          (conv3): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(64, 32, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+      )
+    )
+    (1): BaselineBlock_seq(
+      (fusion): BaselineBlock(
+        (conv1): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128)
+        (conv3): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+        (image_event_transformer): EventImage_BiAttentionTransformerBlockwithFC(
+          (norm1_image): LayerNorm(
+            (body): WithBias_LayerNorm()
+          )
+          (norm1_event): LayerNorm(
+            (body): WithBias_LayerNorm()
+          )
+          (attn): Mutual_AttentionwithFC(
+            (q): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (k): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (v): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (project_out): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (scale): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (shift): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          )
+          (norm2): LayerNorm((256,), eps=1e-05, elementwise_affine=True)
+          (ffn): Mlp(
+            (fc1): Linear(in_features=256, out_features=512, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=512, out_features=256, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+          (conv): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+        )
+      )
+      (seq_block): Sequential(
+        (0): BaselineBlock(
+          (conv1): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128)
+          (conv3): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+      )
+    )
+    (2): BaselineBlock_seq(
+      (fusion): BaselineBlock(
+        (conv1): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=256)
+        (conv3): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+        (image_event_transformer): EventImage_BiAttentionTransformerBlockwithFC(
+          (norm1_image): LayerNorm(
+            (body): WithBias_LayerNorm()
+          )
+          (norm1_event): LayerNorm(
+            (body): WithBias_LayerNorm()
+          )
+          (attn): Mutual_AttentionwithFC(
+            (q): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (k): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (v): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (project_out): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (scale): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+            (shift): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+          )
+          (norm2): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+          (ffn): Mlp(
+            (fc1): Linear(in_features=512, out_features=1024, bias=True)
+            (act): GELU(approximate='none')
+            (fc2): Linear(in_features=1024, out_features=512, bias=True)
+            (drop): Dropout(p=0.0, inplace=False)
+          )
+          (conv): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        )
+      )
+      (seq_block): Sequential(
+        (0): BaselineBlock(
+          (conv1): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=256)
+          (conv3): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+      )
+    )
+  )
+  (decoders): ModuleList(
+    (0): Sequential(
+      (0): BaselineBlock(
+        (conv1): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=256)
+        (conv3): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+      (1): BaselineBlock(
+        (conv1): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=256)
+        (conv3): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+    )
+    (1): Sequential(
+      (0): BaselineBlock(
+        (conv1): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128)
+        (conv3): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+      (1): BaselineBlock(
+        (conv1): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128)
+        (conv3): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+    )
+    (2): Sequential(
+      (0): BaselineBlock(
+        (conv1): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64)
+        (conv3): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(64, 32, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+      (1): BaselineBlock(
+        (conv1): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64)
+        (conv3): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(64, 32, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+    )
+  )
+  (middle_blks): Sequential(
+    (0): BaselineBlock(
+      (conv1): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1))
+      (conv2): Conv2d(512, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=512)
+      (conv3): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1))
+      (se): Sequential(
+        (0): AdaptiveAvgPool2d(output_size=1)
+        (1): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        (2): ReLU(inplace=True)
+        (3): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+        (4): Sigmoid()
+      )
+      (gelu): GELU(approximate='none')
+      (conv4): Conv2d(512, 1024, kernel_size=(1, 1), stride=(1, 1))
+      (conv5): Conv2d(1024, 512, kernel_size=(1, 1), stride=(1, 1))
+      (norm1): LayerNorm2d()
+      (norm2): LayerNorm2d()
+      (dropout1): Identity()
+      (dropout2): Identity()
+    )
+    (1): BaselineBlock(
+      (conv1): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1))
+      (conv2): Conv2d(512, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=512)
+      (conv3): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1))
+      (se): Sequential(
+        (0): AdaptiveAvgPool2d(output_size=1)
+        (1): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        (2): ReLU(inplace=True)
+        (3): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+        (4): Sigmoid()
+      )
+      (gelu): GELU(approximate='none')
+      (conv4): Conv2d(512, 1024, kernel_size=(1, 1), stride=(1, 1))
+      (conv5): Conv2d(1024, 512, kernel_size=(1, 1), stride=(1, 1))
+      (norm1): LayerNorm2d()
+      (norm2): LayerNorm2d()
+      (dropout1): Identity()
+      (dropout2): Identity()
+    )
+    (2): BaselineBlock(
+      (conv1): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1))
+      (conv2): Conv2d(512, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=512)
+      (conv3): Conv2d(512, 512, kernel_size=(1, 1), stride=(1, 1))
+      (se): Sequential(
+        (0): AdaptiveAvgPool2d(output_size=1)
+        (1): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        (2): ReLU(inplace=True)
+        (3): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+        (4): Sigmoid()
+      )
+      (gelu): GELU(approximate='none')
+      (conv4): Conv2d(512, 1024, kernel_size=(1, 1), stride=(1, 1))
+      (conv5): Conv2d(1024, 512, kernel_size=(1, 1), stride=(1, 1))
+      (norm1): LayerNorm2d()
+      (norm2): LayerNorm2d()
+      (dropout1): Identity()
+      (dropout2): Identity()
+    )
+  )
+  (ups): ModuleList(
+    (0): Sequential(
+      (0): Conv2d(512, 1024, kernel_size=(1, 1), stride=(1, 1), bias=False)
+      (1): PixelShuffle(upscale_factor=2)
+    )
+    (1): Sequential(
+      (0): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1), bias=False)
+      (1): PixelShuffle(upscale_factor=2)
+    )
+    (2): Sequential(
+      (0): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1), bias=False)
+      (1): PixelShuffle(upscale_factor=2)
+    )
+  )
+  (downs): ModuleList(
+    (0): Conv2d(64, 128, kernel_size=(2, 2), stride=(2, 2))
+    (1): Conv2d(128, 256, kernel_size=(2, 2), stride=(2, 2))
+    (2): Conv2d(256, 512, kernel_size=(2, 2), stride=(2, 2))
+  )
+  (ev_encoders): ModuleList(
+    (0): RecurrentBaseBlock(
+      (nowencoder): Sequential(
+        (0): BaselineBlock(
+          (conv1): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64)
+          (conv3): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(64, 32, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+        (1): BaselineBlock(
+          (conv1): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64)
+          (conv3): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(64, 32, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+      )
+      (lastencoder): BaselineBlock(
+        (conv1): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=64)
+        (conv3): Conv2d(64, 64, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(64, 32, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(32, 64, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+    )
+    (1): RecurrentBaseBlock(
+      (nowencoder): Sequential(
+        (0): BaselineBlock(
+          (conv1): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128)
+          (conv3): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+        (1): BaselineBlock(
+          (conv1): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128)
+          (conv3): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+      )
+      (lastencoder): BaselineBlock(
+        (conv1): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=128)
+        (conv3): Conv2d(128, 128, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(128, 64, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(64, 128, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+    )
+    (2): RecurrentBaseBlock(
+      (nowencoder): Sequential(
+        (0): BaselineBlock(
+          (conv1): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=256)
+          (conv3): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+        (1): BaselineBlock(
+          (conv1): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+          (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=256)
+          (conv3): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+          (se): Sequential(
+            (0): AdaptiveAvgPool2d(output_size=1)
+            (1): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+            (2): ReLU(inplace=True)
+            (3): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+            (4): Sigmoid()
+          )
+          (gelu): GELU(approximate='none')
+          (conv4): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+          (conv5): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+          (norm1): LayerNorm2d()
+          (norm2): LayerNorm2d()
+          (dropout1): Identity()
+          (dropout2): Identity()
+        )
+      )
+      (lastencoder): BaselineBlock(
+        (conv1): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (conv2): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), groups=256)
+        (conv3): Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1))
+        (se): Sequential(
+          (0): AdaptiveAvgPool2d(output_size=1)
+          (1): Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1))
+          (2): ReLU(inplace=True)
+          (3): Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1))
+          (4): Sigmoid()
+        )
+        (gelu): GELU(approximate='none')
+        (conv4): Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1))
+        (conv5): Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1))
+        (norm1): LayerNorm2d()
+        (norm2): LayerNorm2d()
+        (dropout1): Identity()
+        (dropout2): Identity()
+      )
+    )
+  )
+  (ev_downs): ModuleList(
+    (0): Conv2d(64, 128, kernel_size=(2, 2), stride=(2, 2))
+    (1): Conv2d(128, 256, kernel_size=(2, 2), stride=(2, 2))
+    (2): Conv2d(256, 512, kernel_size=(2, 2), stride=(2, 2))
+  )
+)
+2026-03-18 17:24:47,213 INFO: Loading Baseline_Biattention_CrossRecurrent_FC model from /home/zy/data/zy/zhaoyue/DA_event_deblur-main/MAENet_GoPro.pth.
+2026-03-18 17:24:47,277 INFO: Model [TestImageEventRestorationModel] is created.
+2026-03-18 17:24:47,277 INFO: Testing gopro-bestmodel-test...
+2026-03-18 17:39:13,339 INFO: Validation GoPro-MAENet-test,		 # PSNR: 34.5023	 # SSIM: 0.9697
